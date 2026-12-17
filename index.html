@@ -24,7 +24,7 @@ main{max-width:760px;margin:0 auto;padding:16px 14px}.section-head{display:flex;
 <header>
  <div class="topline">
   <div class="brand"><div class="brandmark">⛳</div><div><h1>Golf Standard</h1><div class="sub">18-hole scorecard · 4 players</div></div></div>
-  <div class="header-actions"><button id="exportBtn">Export</button><button id="resetBtn">New Round</button></div>
+  <div class="header-actions"><button id="exportBtn">Export</button><button id="resetBtn">Clear Scores</button></div>
  </div>
 </header>
 <main>
@@ -67,7 +67,7 @@ function renderHoles(){const root=$('holes');root.innerHTML='';for(let h=0;h<18;
  root.querySelectorAll('[data-hole]').forEach(inp=>inp.addEventListener('change',e=>{const h=+e.target.dataset.hole,i=+e.target.dataset.player;let v=e.target.value;if(v!==''&&(Number(v)<1||Number(v)>20)){e.target.value='';v='';}state.scores[h][i]=v===''?'':String(Math.round(Number(v)));save();renderHoles();renderLeaderboard();}));}
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function exportCsv(){const rows=[['Hole','Team 1','Team 2',...state.names.map(n=>`${n} Strokes`),...state.names.map(n=>`${n} Points`)]];for(let h=0;h<18;h++){const teams=teamForHole(h),r=holeResult(h);rows.push([h+1,teams[0].map(cleanName).join(' & '),teams[1].map(cleanName).join(' & '),...state.scores[h],...(r?r.pts:['','','',''])]);}const t=totals();rows.push(['TOTAL','','',...t.strokes,...t.points]);const csv=rows.map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');const blob=new Blob([csv],{type:'text/csv;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='golf-standard-scorecard.csv';a.click();URL.revokeObjectURL(url);}
-function resetRound(){if(!confirm('Start a new round? This clears all 18 holes of scores.'))return;state.scores=Array.from({length:18},()=>['','','','']);save();renderHoles();renderLeaderboard();window.scrollTo({top:0,behavior:'smooth'});}
+function resetRound(){if(!confirm('Clear all scores for this round? Player names will be kept.'))return;state.scores=Array.from({length:18},()=>['','','','']);save();renderHoles();renderLeaderboard();window.scrollTo({top:0,behavior:'smooth'});}
 $('exportBtn').addEventListener('click',exportCsv);$('exportBottom').addEventListener('click',exportCsv);$('resetBtn').addEventListener('click',resetRound);$('topBtn').addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));
 load();renderPlayers();renderHoles();renderLeaderboard();
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
